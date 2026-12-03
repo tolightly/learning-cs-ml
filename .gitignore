@@ -235,3 +235,4 @@ compiled/
 
 # Dependency tracking files
 *.dep
+.venv/
