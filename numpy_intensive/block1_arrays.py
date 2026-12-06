@@ -35,6 +35,37 @@ def test_exercise_1():
 test_exercise_1()
 
 b = np.arange(12).reshape(3, 4)
+
+def sum_all(x: np.ndarray):
+    result = 0
+    for i in range(0, x.shape[0]):
+        for j in range(0, x.shape[1]):
+            result += x[i, j]
+    return result
+
+# def my_sum(x, axis, keepdims=False): # bug
+    result = []
+    if axis == 0:
+        for j in range(0, x.shape[1]):
+            s = 0
+            for i in range(0, x.shape[0]):
+                s += x[i, j]
+            result.append(s)
+        if keepdims == True:
+            result = [result]
+    elif axis == 1:
+        for i in range(0, x.shape[0]):
+            s = 0 
+            for j in range(0, x.shape[1]):
+                s += x[i, j]
+            if keepdims == False:
+                result.append(s)
+            else:
+                result.append([s])
+    else:
+        raise ValueError("Axis can be only 0 or 1")
+    return np.array(result)
+
 def my_sum(x, axis, keepdims=False):
     result = []
     if axis == 0:
@@ -51,20 +82,23 @@ def my_sum(x, axis, keepdims=False):
             result.append(s)
     else:
         raise ValueError("Axis can be only 0 or 1")
-    return np.array(result)
 
-def sum_all(x: np.ndarray):
-    result = 0
-    for i in range(0, x.shape[0]):
-        for j in range(0, x.shape[1]):
-            result += x[i, j]
+    axis_indices = list(x.shape)
+    axis_indices[axis] = 1
+    if keepdims == True:
+        result = np.array(result).reshape(axis_indices)
+    else:
+        result = np.array(result)
     return result
 
 
+z = np.zeros((0, 4), dtype=int)
+
 assert np.array_equal(my_sum(b, 0), np.sum(b, 0))
 assert np.array_equal(my_sum(b, 1), np.sum(b, 1))
-#assert np.array_equal(my_sum(b, 0, keepdims=True), np.sum(b, 0, keepdims=True))
-#assert np.array_equal(my_sum(b, 1, keepdims=True), np.sum(b, 1, keepdims=True))
-print(my_sum(b, 1, keepdims=True).shape)
-print(np.sum(b, 1, keepdims=True))
-print(np.sum(b, 1, keepdims=True).shape)
+assert np.array_equal(my_sum(b, 0, keepdims=True), np.sum(b, 0, keepdims=True))
+assert np.array_equal(my_sum(b, 1, keepdims=True), np.sum(b, 1, keepdims=True))
+assert np.array_equal(my_sum(z, 0), np.sum(z, 0))
+assert np.array_equal(my_sum(z, 1), np.sum(z, 1))
+assert np.array_equal(my_sum(z, 0, keepdims=True), np.sum(z, 0, keepdims=True))
+assert np.array_equal(my_sum(z, 1, keepdims=True), np.sum(z, 1, keepdims=True))
