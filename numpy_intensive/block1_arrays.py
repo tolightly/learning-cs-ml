@@ -189,3 +189,5 @@ def ex_3b_loop(a):
     return(np.array(result))
 assert np.allclose(ex_3b_loop(x), ex_3b(x))
 assert np.allclose(ex_3b(x_edge), ex_3b_loop(x_edge))
+assert ex_3b_loop(x).shape == ex_3b(x).shape
+print(ex_3b_loop(x).shape)
