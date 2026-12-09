@@ -43,7 +43,7 @@ def sum_all(x: np.ndarray):
             result += x[i, j]
     return result
 
-# def my_sum(x, axis, keepdims=False): # bug
+def my_sum_v0(x, axis, keepdims=False): # bug
     result = []
     if axis == 0:
         for j in range(0, x.shape[1]):
@@ -83,14 +83,13 @@ def my_sum(x, axis, keepdims=False):
     else:
         raise ValueError("Axis can be only 0 or 1")
 
-    axis_indices = list(x.shape)
-    axis_indices[axis] = 1
+    out_shape = list(x.shape)
+    out_shape[axis] = 1
     if keepdims == True:
-        result = np.array(result).reshape(axis_indices)
+        result = np.array(result).reshape(out_shape)
     else:
         result = np.array(result)
     return result
-
 
 z = np.zeros((0, 4), dtype=int)
 
@@ -102,3 +101,75 @@ assert np.array_equal(my_sum(z, 0), np.sum(z, 0))
 assert np.array_equal(my_sum(z, 1), np.sum(z, 1))
 assert np.array_equal(my_sum(z, 0, keepdims=True), np.sum(z, 0, keepdims=True))
 assert np.array_equal(my_sum(z, 1, keepdims=True), np.sum(z, 1, keepdims=True))
+
+
+### Exercise 3
+def my_mean(a, axis, keepdims=False):
+    i = 0
+    j = 0
+    k = 0
+    i_max = a.shape[0]
+    j_max = a.shape[1]
+    k_max = a.shape[2]
+    result = []
+    out_shape = list(a.shape)
+    out_shape[axis] = 1
+
+    if axis == 0:
+        for j in range(j_max):
+            first_level_value = []
+            for k in range(k_max):
+                second_level_value = 0
+                for i in range(i_max):
+                    second_level_value += x[i, j, k]
+                    i += 1
+                first_level_value.append(second_level_value/i_max)
+                k += 1
+            result.append(first_level_value)
+            j += 1
+         
+    if axis == 1:
+        for i in range(i_max):
+            first_level_value = []
+            for k in range(k_max):
+                second_level_value = 0
+                for j in range(j_max):
+                    second_level_value += x[i, j, k]
+                    j += 1
+                first_level_value.append(second_level_value/j_max)
+                k += 1
+            result.append(first_level_value)
+            i += 1
+    
+    if axis == 2:
+        for i in range(i_max):
+            first_level_value = []
+            for j in range(j_max):
+                second_level_value = 0
+                for k in range(k_max):
+                    second_level_value += x[i, j, k]
+                    k += 1
+                first_level_value.append(second_level_value/k_max)
+                j += 1
+            result.append(first_level_value)
+            i += 1
+
+    if keepdims == False:
+        return np.array(result)
+    else:
+        return np.array(result).reshape(out_shape)
+# Tests for my_mean()
+x = np.arange(24).reshape(2, 3, 4)    
+assert np.array_equal(my_mean(x, 0), x.mean(0))
+assert np.array_equal(my_mean(x, 1), x.mean(1))
+assert np.array_equal(my_mean(x, 2), x.mean(2))
+assert np.array_equal(my_mean(x, 0, keepdims=True), x.mean(0, keepdims=True))
+assert np.array_equal(my_mean(x, 1, keepdims=True), x.mean(1, keepdims=True))
+assert np.array_equal(my_mean(x, 2, keepdims=True), x.mean(2, keepdims=True))
+
+# Exercise 3
+ex_3_1 = np.mean(x, 1)
+ex_3_1_loop = my_mean(x, 1)
+assert np.array_equal(ex_3_1, ex_3_1_loop)
+print(ex_3_1)
+print(ex_3_1_loop)
