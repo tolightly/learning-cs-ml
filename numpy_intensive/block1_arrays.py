@@ -121,7 +121,7 @@ def my_mean(a, axis, keepdims=False):
             for k in range(k_max):
                 second_level_value = 0
                 for i in range(i_max):
-                    second_level_value += x[i, j, k]
+                    second_level_value += a[i, j, k]
                     i += 1
                 first_level_value.append(second_level_value/i_max)
                 k += 1
@@ -134,7 +134,7 @@ def my_mean(a, axis, keepdims=False):
             for k in range(k_max):
                 second_level_value = 0
                 for j in range(j_max):
-                    second_level_value += x[i, j, k]
+                    second_level_value += a[i, j, k]
                     j += 1
                 first_level_value.append(second_level_value/j_max)
                 k += 1
@@ -147,7 +147,7 @@ def my_mean(a, axis, keepdims=False):
             for j in range(j_max):
                 second_level_value = 0
                 for k in range(k_max):
-                    second_level_value += x[i, j, k]
+                    second_level_value += a[i, j, k]
                     k += 1
                 first_level_value.append(second_level_value/k_max)
                 j += 1
@@ -159,13 +159,21 @@ def my_mean(a, axis, keepdims=False):
     else:
         return np.array(result).reshape(out_shape)
 # Tests for my_mean()
-x = np.arange(24).reshape(2, 3, 4)    
+x = np.arange(24).reshape(2, 3, 4)
+x_edge = np.arange(8).reshape(2, 1, 4)    
 assert np.array_equal(my_mean(x, 0), x.mean(0))
 assert np.array_equal(my_mean(x, 1), x.mean(1))
 assert np.array_equal(my_mean(x, 2), x.mean(2))
 assert np.array_equal(my_mean(x, 0, keepdims=True), x.mean(0, keepdims=True))
 assert np.array_equal(my_mean(x, 1, keepdims=True), x.mean(1, keepdims=True))
 assert np.array_equal(my_mean(x, 2, keepdims=True), x.mean(2, keepdims=True))
+assert np.array_equal(my_mean(x_edge, 0), x_edge.mean(0))
+assert np.array_equal(my_mean(x_edge, 1), x_edge.mean(1))
+assert np.array_equal(my_mean(x_edge, 2), x_edge.mean(2))
+assert np.array_equal(my_mean(x_edge, 0, keepdims=True), x_edge.mean(0, keepdims=True))
+assert np.array_equal(my_mean(x_edge, 1, keepdims=True), x_edge.mean(1, keepdims=True))
+assert np.array_equal(my_mean(x_edge, 2, keepdims=True), x_edge.mean(2, keepdims=True))
+
 
 # Exercise 3
 ex_3_1 = np.mean(x, 1)
@@ -173,3 +181,4 @@ ex_3_1_loop = my_mean(x, 1)
 assert np.array_equal(ex_3_1, ex_3_1_loop)
 print(ex_3_1)
 print(ex_3_1_loop)
+print(np.allclose(ex_3_1, ex_3_1_loop))
