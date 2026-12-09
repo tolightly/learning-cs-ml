@@ -175,10 +175,35 @@ assert np.array_equal(my_mean(x_edge, 1, keepdims=True), x_edge.mean(1, keepdims
 assert np.array_equal(my_mean(x_edge, 2, keepdims=True), x_edge.mean(2, keepdims=True))
 
 
-# Exercise 3
+# Exercise 3 (a)
 ex_3_1 = np.mean(x, 1)
 ex_3_1_loop = my_mean(x, 1)
 assert np.array_equal(ex_3_1, ex_3_1_loop)
-print(ex_3_1)
-print(ex_3_1_loop)
-print(np.allclose(ex_3_1, ex_3_1_loop))
+assert np.allclose(ex_3_1, ex_3_1_loop)
+#print(ex_3_1)
+#print(ex_3_1_loop)
+#print(np.allclose(ex_3_1, ex_3_1_loop))
+
+# Exercise 3(б)
+def ex_3b(a):
+    return np.sum(a**2, axis=2)
+
+def ex_3b_loop(a):
+    result = []
+    i = 0
+    j = 0
+    k = 0
+    for i in range(a.shape[0]):
+        acc_first_level = []
+        for j in range(a.shape[1]):
+            sum_of_squares = 0
+            for k in range(a.shape[2]):
+                sum_of_squares += a[i, j, k]**2
+                k += 1
+            acc_first_level.append(sum_of_squares)
+            j += 1
+        result.append(acc_first_level)
+        i += 1
+    return(np.array(result))
+assert np.allclose(ex_3b_loop(x), ex_3b(x))
+assert np.allclose(ex_3b(x_edge), ex_3b_loop(x_edge))
