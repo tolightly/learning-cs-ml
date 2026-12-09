@@ -105,9 +105,6 @@ assert np.array_equal(my_sum(z, 1, keepdims=True), np.sum(z, 1, keepdims=True))
 
 ### Exercise 3
 def my_mean(a, axis, keepdims=False):
-    i = 0
-    j = 0
-    k = 0
     i_max = a.shape[0]
     j_max = a.shape[1]
     k_max = a.shape[2]
@@ -122,11 +119,8 @@ def my_mean(a, axis, keepdims=False):
                 second_level_value = 0
                 for i in range(i_max):
                     second_level_value += a[i, j, k]
-                    i += 1
                 first_level_value.append(second_level_value/i_max)
-                k += 1
             result.append(first_level_value)
-            j += 1
          
     if axis == 1:
         for i in range(i_max):
@@ -135,11 +129,8 @@ def my_mean(a, axis, keepdims=False):
                 second_level_value = 0
                 for j in range(j_max):
                     second_level_value += a[i, j, k]
-                    j += 1
                 first_level_value.append(second_level_value/j_max)
-                k += 1
             result.append(first_level_value)
-            i += 1
     
     if axis == 2:
         for i in range(i_max):
@@ -148,11 +139,8 @@ def my_mean(a, axis, keepdims=False):
                 second_level_value = 0
                 for k in range(k_max):
                     second_level_value += a[i, j, k]
-                    k += 1
                 first_level_value.append(second_level_value/k_max)
-                j += 1
             result.append(first_level_value)
-            i += 1
 
     if keepdims == False:
         return np.array(result)
@@ -190,20 +178,14 @@ def ex_3b(a):
 
 def ex_3b_loop(a):
     result = []
-    i = 0
-    j = 0
-    k = 0
     for i in range(a.shape[0]):
         acc_first_level = []
         for j in range(a.shape[1]):
             sum_of_squares = 0
             for k in range(a.shape[2]):
                 sum_of_squares += a[i, j, k]**2
-                k += 1
             acc_first_level.append(sum_of_squares)
-            j += 1
         result.append(acc_first_level)
-        i += 1
     return(np.array(result))
 assert np.allclose(ex_3b_loop(x), ex_3b(x))
 assert np.allclose(ex_3b(x_edge), ex_3b_loop(x_edge))
