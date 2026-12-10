@@ -218,3 +218,13 @@ assert np.allclose(ex_3c(x_edge), ex_3c_loop(x_edge))
 assert np.array_equal(ex_3c(x_edge), ex_3c_loop(x_edge))
 assert np.allclose(ex_3c(-x), ex_3c_loop(-x))
 assert np.array_equal(ex_3c(-x), ex_3c_loop(-x)) 
+M = np.arange(6).reshape(2, 3)
+def transp(a):
+    result = []
+    for i in range(a.shape[1]):
+        row = []
+        for j in range(a.shape[0]):
+            row.append(a[j, i])
+        result.append(row)
+    return result
+print(np.array(transp(M)))
