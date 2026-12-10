@@ -190,4 +190,31 @@ def ex_3b_loop(a):
 assert np.allclose(ex_3b_loop(x), ex_3b(x))
 assert np.allclose(ex_3b(x_edge), ex_3b_loop(x_edge))
 assert ex_3b_loop(x).shape == ex_3b(x).shape
-print(ex_3b_loop(x).shape)
+
+# Exercise 3(c)
+def ex_3c(a):
+    return np.max(a, axis=1)
+
+def ex_3c_loop(a):
+    result = []
+    for i in range(a.shape[0]):
+        acc_first_level = []
+        for k in range(a.shape[2]):
+            max_value = a[i, 0, k]
+            for j in range(a.shape[1]):
+                if a[i, j, k] > max_value:
+                    max_value = a[i, j, k]
+            acc_first_level.append(max_value)
+        result.append(acc_first_level)
+    return np.array(result)
+
+assert ex_3c(x).shape == (2, 4)
+assert ex_3c_loop(x).shape == (2, 4)
+assert np.allclose(ex_3c(x), ex_3c_loop(x))
+assert np.array_equal(ex_3c(x), ex_3c_loop(x))
+assert ex_3c(x_edge).shape == (2, 4)
+assert ex_3c_loop(x_edge).shape == (2, 4)
+assert np.allclose(ex_3c(x_edge), ex_3c_loop(x_edge))
+assert np.array_equal(ex_3c(x_edge), ex_3c_loop(x_edge))
+assert np.allclose(ex_3c(-x), ex_3c_loop(-x))
+assert np.array_equal(ex_3c(-x), ex_3c_loop(-x)) 
