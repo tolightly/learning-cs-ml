@@ -45,7 +45,56 @@ a_72 = np.zeros((8, 4, 3))
 #print((a_71 + a_72).shape) # -> ValueError: operands could not be broadcast together with shapes (2,1) (8,4,3)  
 
 ### Exercise A2
+def ex_a2_loop_a(a1, a2):
+    result = []
+    for i in range(a1.shape[0]):
+        row = []
+        for j in range(a2.shape[0]):
+            value = a1[i] - a2[j]
+            row.append(value)
+        result.append(row)
+    return np.array(result)
+
+# б) `R[j, i] = a[i] − b[j]`
+def ex_a2_loop_b(a1, a2):
+    result = []
+    for j in range(a2.shape[0]):
+        row = []
+        for i in range(a1.shape[0]):
+            value = a1[i] - a2[j]
+            row.append(value)
+        result.append(row)
+    return np.array(result)
+
+def ex_a2_loop_c():
+    c = np.arange(5) # -> (5,)
+    d = np.zeros((5, 4)) # -> (5, 4)
+    result = []
+    for i in range(d.shape[0]):
+        row = []
+        for j in range(d.shape[1]):
+            value = d[i, j] + c[i]
+            row.append(value)
+        result.append(row)
+    return np.array(result)
+
 a = np.arange(4)
 b = 10 * np.arange(1, 4)
-c = a - b
-print(c)
+T = a.reshape(4, 1) - b.reshape(1, 3)
+R = a[np.newaxis, :] - b[: ,np.newaxis]
+T_loop = ex_a2_loop_a(a, b)
+R_loop = ex_a2_loop_b(a, b)
+
+c = np.arange(5) # -> (5,)
+d = np.zeros((5, 4)) # -> (5, 4)
+Q = c[:, np.newaxis] + d
+
+assert T.shape == (4, 3)
+assert R.shape == (3, 4)
+assert T_loop.shape == (4, 3)
+assert R_loop.shape == (3, 4)
+assert Q.shape == (5, 4)
+assert ex_a2_loop_c().shape == (5, 4)
+assert np.allclose(T, T_loop)
+assert np.allclose(R, R_loop)
+assert np.allclose(Q, ex_a2_loop_c())
