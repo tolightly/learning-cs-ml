@@ -176,9 +176,144 @@ codes = np.array([	[145, 50],
 					[170, 83],
 					[190, 103],
 					[202, 130]]) # -> (4, 2)
-diff = observation - codes
-diff_square = diff**2
+diff = observation - codes # -> (4, 2)
+diff_square = diff**2 # -> (4, 2)
 diff_sum = np.sum(diff_square, axis=-1)
 distances = np.sqrt(diff_sum)
 answer = np.argmin(distances)
-print(answer)
+
+assert diff.shape == (4, 2)
+assert diff_square.shape == (4, 2)
+assert diff_sum.shape == (4,)
+assert distances.shape == (4,)
+assert answer.shape == ()
+
+## (b)
+obs = np.array([ [183, 80],
+				 [130, 50],
+				 [175, 70]]) # -> (3, 2)
+obs_upd = obs[:, np.newaxis, :] # -> (3, 1, 2)
+codes_upd = codes[np.newaxis, :, :] # -> (1, 4, 2)
+def dist(a, b):
+	diff = a - b # -> (3, 4, 2)
+	diff_square = diff**2 # -> (3, 4, 2)
+	diff_sum = np.sum(diff_square, axis=-1) # -> (3, 4)
+	return np.sqrt(diff_sum) # -> (3, 4)
+def min_index(a, axis):
+	return np.argmin(a, axis=axis)
+
+def dist_loop(a, b):
+    result = []
+    for i in range(a.shape[0]):
+        row = []
+        for j in range(b.shape[1]):
+            value = np.sqrt(np.sum(((a[i, :, :] - b[:, j, :]) ** 2), axis= -1))
+            row.append(value[0])
+        result.append(row)
+    return(np.array(result))
+
+def dist_loop_2(a, b):
+    result = []
+    for i in range(a.shape[0]):
+        row = []
+        for j in range(b.shape[0]):
+            value = []
+            for i_2 in range(a.shape[1]):
+                diff = a[i][i_2] - b[j][i_2]
+                value.append(diff**2)     
+            row.append(value)
+        result.append(row)
+    return(np.array(np.sqrt(np.sum(result, -1))))
+
+def min_index_loop ():
+    a = dist_loop(obs_upd, codes_upd)
+    result = []
+    for i in range(a.shape[0]):
+        min_value = a[0, 0]
+        min_index = 0
+        for j in range(a.shape[1]):
+            if a[i, j] < min_value:
+                min_value = a[i, j]
+                min_index = j
+        result.append(min_index)
+    return np.array(result)
+def min_index_loop_2 ():
+    a = dist_loop_2(obs, codes)
+    result = []
+    for i in range(a.shape[0]):
+        min_value = a[0, 0]
+        min_index = 0
+        for j in range(a.shape[1]):
+            if a[i, j] < min_value:
+                min_value = a[i, j]
+                min_index = j
+        result.append(min_index)
+    return np.array(result)
+def min_index_loop_edge ():
+    a = dist_loop(obs_edge_upd, codes_upd)
+    result = []
+    for i in range(a.shape[0]):
+        min_value = a[0, 0]
+        min_index = 0
+        for j in range(a.shape[1]):
+            if a[i, j] < min_value:
+                min_value = a[i, j]
+                min_index = j
+        result.append(min_index)
+    return np.array(result)
+def min_index_loop_edge_2 ():
+    a = dist_loop_2(obs_edge, codes)
+    result = []
+    for i in range(a.shape[0]):
+        min_value = a[0, 0]
+        min_index = 0
+        for j in range(a.shape[1]):
+            if a[i, j] < min_value:
+                min_value = a[i, j]
+                min_index = j
+        result.append(min_index)
+    return np.array(result)
+
+obs_edge = np.array([[183, 80]]) # -> (1, 2)
+obs_edge_upd = obs_edge[:, np.newaxis, :] # -> (1, 1, 2)
+
+# Tests
+assert dist(obs_upd, codes_upd).shape == (3, 4)
+assert dist_loop(obs_upd, codes_upd).shape == (3, 4)
+assert dist_loop_2(obs, codes).shape == (3, 4)
+assert min_index(dist(obs_upd, codes_upd), -1).shape == (3,)
+assert min_index_loop().shape == (3,)
+assert min_index_loop_2().shape == (3,)
+assert np.allclose(dist(obs_upd, codes_upd), dist_loop(obs_upd, codes_upd))
+assert np.allclose(dist(obs_upd, codes_upd), dist_loop_2(obs, codes))
+assert np.allclose(min_index(dist(obs_upd, codes_upd), -1), min_index_loop())
+assert np.allclose(min_index(dist(obs_upd, codes_upd), -1), min_index_loop_2())
+assert obs_upd.shape == (3, 1, 2)
+assert codes_upd.shape == (1, 4, 2)
+assert (obs_upd - codes_upd).shape == (3, 4, 2)
+assert ((obs_upd - codes_upd)**2).shape == (3, 4, 2)
+assert np.sum((obs_upd - codes_upd)**2, -1).shape == (3, 4)
+assert np.square(np.sum((obs_upd - codes_upd)**2, -1)).shape == (3, 4)
+
+assert obs_edge.shape == (1, 2)
+assert obs_edge_upd.shape == (1, 1, 2)
+assert dist(obs_edge_upd, codes_upd).shape == (1, 4)
+assert dist_loop(obs_edge_upd, codes_upd).shape == (1, 4)
+assert dist_loop_2(obs_edge, codes).shape == (1, 4)
+assert min_index(dist(obs_edge_upd, codes_upd), -1).shape == (1,)
+assert min_index_loop_edge().shape == (1,)
+assert min_index_loop_edge_2().shape == (1,)
+assert np.allclose(dist(obs_edge_upd, codes_upd), dist_loop(obs_edge_upd, codes_upd))
+assert np.allclose(dist(obs_edge_upd, codes_upd), dist_loop_2(obs_edge, codes))
+assert np.allclose(min_index(dist(obs_edge_upd, codes_upd), -1), min_index_loop_edge())
+assert np.allclose(min_index(dist(obs_edge_upd, codes_upd), -1), min_index_loop_edge_2())
+assert np.sum((obs_edge_upd - codes_upd)**2, -1).shape == (1, 4)
+assert np.square(np.sum((obs_edge_upd - codes_upd)**2, -1)).shape == (1, 4)
+
+
+A = np.arange(6.0).reshape(2, 3)
+B = np.arange(12.0).reshape(3, 4)
+A_upd = A[:, :, np.newaxis]
+array_of_products = A_upd*B
+matrix_product = np.sum(array_of_products, 1)
+assert np.allclose(matrix_product, A@B)
