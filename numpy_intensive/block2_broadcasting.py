@@ -225,47 +225,10 @@ def dist_loop_2(a, b):
         result.append(row)
     return(np.array(np.sqrt(np.sum(result, -1))))
 
-def min_index_loop ():
-    a = dist_loop(obs_upd, codes_upd)
+def min_index_loop(a):
     result = []
     for i in range(a.shape[0]):
-        min_value = a[0, 0]
-        min_index = 0
-        for j in range(a.shape[1]):
-            if a[i, j] < min_value:
-                min_value = a[i, j]
-                min_index = j
-        result.append(min_index)
-    return np.array(result)
-def min_index_loop_2 ():
-    a = dist_loop_2(obs, codes)
-    result = []
-    for i in range(a.shape[0]):
-        min_value = a[0, 0]
-        min_index = 0
-        for j in range(a.shape[1]):
-            if a[i, j] < min_value:
-                min_value = a[i, j]
-                min_index = j
-        result.append(min_index)
-    return np.array(result)
-def min_index_loop_edge ():
-    a = dist_loop(obs_edge_upd, codes_upd)
-    result = []
-    for i in range(a.shape[0]):
-        min_value = a[0, 0]
-        min_index = 0
-        for j in range(a.shape[1]):
-            if a[i, j] < min_value:
-                min_value = a[i, j]
-                min_index = j
-        result.append(min_index)
-    return np.array(result)
-def min_index_loop_edge_2 ():
-    a = dist_loop_2(obs_edge, codes)
-    result = []
-    for i in range(a.shape[0]):
-        min_value = a[0, 0]
+        min_value = a[i, 0]
         min_index = 0
         for j in range(a.shape[1]):
             if a[i, j] < min_value:
@@ -282,38 +245,92 @@ assert dist(obs_upd, codes_upd).shape == (3, 4)
 assert dist_loop(obs_upd, codes_upd).shape == (3, 4)
 assert dist_loop_2(obs, codes).shape == (3, 4)
 assert min_index(dist(obs_upd, codes_upd), -1).shape == (3,)
-assert min_index_loop().shape == (3,)
-assert min_index_loop_2().shape == (3,)
+assert min_index_loop(dist_loop(obs_upd, codes_upd)).shape == (3,)
+assert min_index_loop(dist_loop_2(obs, codes)).shape == (3,)
 assert np.allclose(dist(obs_upd, codes_upd), dist_loop(obs_upd, codes_upd))
 assert np.allclose(dist(obs_upd, codes_upd), dist_loop_2(obs, codes))
-assert np.allclose(min_index(dist(obs_upd, codes_upd), -1), min_index_loop())
-assert np.allclose(min_index(dist(obs_upd, codes_upd), -1), min_index_loop_2())
+assert np.allclose(min_index(dist(obs_upd, codes_upd), -1), min_index_loop(dist_loop(obs_upd, codes_upd)))
+assert np.allclose(min_index(dist(obs_upd, codes_upd), -1), min_index_loop(dist_loop_2(obs, codes)))
 assert obs_upd.shape == (3, 1, 2)
 assert codes_upd.shape == (1, 4, 2)
 assert (obs_upd - codes_upd).shape == (3, 4, 2)
 assert ((obs_upd - codes_upd)**2).shape == (3, 4, 2)
 assert np.sum((obs_upd - codes_upd)**2, -1).shape == (3, 4)
-assert np.square(np.sum((obs_upd - codes_upd)**2, -1)).shape == (3, 4)
+assert np.sqrt(np.sum((obs_upd - codes_upd)**2, -1)).shape == (3, 4)
 
 assert obs_edge.shape == (1, 2)
 assert obs_edge_upd.shape == (1, 1, 2)
 assert dist(obs_edge_upd, codes_upd).shape == (1, 4)
 assert dist_loop(obs_edge_upd, codes_upd).shape == (1, 4)
 assert dist_loop_2(obs_edge, codes).shape == (1, 4)
-assert min_index(dist(obs_edge_upd, codes_upd), -1).shape == (1,)
-assert min_index_loop_edge().shape == (1,)
-assert min_index_loop_edge_2().shape == (1,)
+assert min_index(dist_loop(obs_edge_upd, codes_upd), -1).shape == (1,)
+assert min_index_loop(dist_loop(obs_edge_upd, codes_upd)).shape == (1,)
+assert min_index_loop(dist_loop_2(obs_edge, codes)).shape == (1,)
 assert np.allclose(dist(obs_edge_upd, codes_upd), dist_loop(obs_edge_upd, codes_upd))
 assert np.allclose(dist(obs_edge_upd, codes_upd), dist_loop_2(obs_edge, codes))
-assert np.allclose(min_index(dist(obs_edge_upd, codes_upd), -1), min_index_loop_edge())
-assert np.allclose(min_index(dist(obs_edge_upd, codes_upd), -1), min_index_loop_edge_2())
+assert np.allclose(min_index(dist(obs_edge_upd, codes_upd), -1), min_index_loop(dist_loop(obs_edge_upd, codes_upd)))
+assert np.allclose(min_index(dist(obs_edge_upd, codes_upd), -1), min_index_loop(dist_loop_2(obs_edge, codes)))
 assert np.sum((obs_edge_upd - codes_upd)**2, -1).shape == (1, 4)
-assert np.square(np.sum((obs_edge_upd - codes_upd)**2, -1)).shape == (1, 4)
+assert np.sqrt(np.sum((obs_edge_upd - codes_upd)**2, -1)).shape == (1, 4)
 
-
+### B3
 A = np.arange(6.0).reshape(2, 3)
 B = np.arange(12.0).reshape(3, 4)
 A_upd = A[:, :, np.newaxis]
 array_of_products = A_upd*B
 matrix_product = np.sum(array_of_products, 1)
 assert np.allclose(matrix_product, A@B)
+
+# Additional exercise
+A_2 = np.arange(6.0).reshape(2,3)
+M_2 = np.arange(15.0).reshape(5,3)
+A_2_upd = A_2[:, np.newaxis, :]
+M_2_upd = M_2[np.newaxis, :, :]
+mult_A_M_2 = A_2_upd*M_2_upd
+sum_mult_A_M_2 = np.sum(mult_A_M_2, -1)
+M_edge = np.arange(3.0).reshape(1,3)
+M_edge_upd = M_edge[np.newaxis, :, :]
+mult_A_M_edge_2 = A_2_upd*M_edge_upd
+sum_mult_A_M_edge_2 = np.sum(mult_A_M_edge_2, -1)
+
+def additional_ex_loop(a, b):
+    assert a.shape[1] == b.shape[1]
+    result = []
+    for i in range(a.shape[0]):
+        row = []
+        for j in range(b.shape[0]):
+            products = []
+            for k in range (a.shape[1]):
+                products.append(a[i,k] * b[j,k])
+            value = np.sum(products)
+            row.append(value)
+        result.append(row)
+    return np.array(result)
+
+assert A_2_upd.shape == (2, 1, 3)
+assert M_2_upd.shape == (1, 5, 3)
+assert mult_A_M_2.shape == (2, 5, 3)
+assert sum_mult_A_M_2.shape == (2, 5)
+assert np.allclose(sum_mult_A_M_2, additional_ex_loop(A_2, M_2))
+
+assert mult_A_M_edge_2.shape == (2, 1, 3)
+assert sum_mult_A_M_edge_2.shape == (2, 1)
+assert np.allclose(sum_mult_A_M_edge_2, additional_ex_loop(A_2, M_edge))
+
+### B4
+X = np.array([[2., 10., 5.], [4., 30., 5.], [6., 20., 5.], [8., 40., 5.]])
+def minmax(a):
+	return (a-np.min(a)) / (np.max(a) - np.min(a))
+
+X_edge = np.array([[5.], [5.], [5.], [5.]])
+x_min_edge = np.min(X_edge)
+x_max_edge = np.max(X_edge)
+
+assert minmax(X).shape == (4, 3)
+assert x_min_edge.shape == ()
+assert x_max_edge.shape == ()
+assert minmax(X_edge).shape == (4, 1)
+assert np.min(minmax(X)) == 0
+assert np.max(minmax(X)) == 1
+#assert np.min(minmax(X_edge)) == 0
+#assert np.max(minmax(X_edge)) == 1
