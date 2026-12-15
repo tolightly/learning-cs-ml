@@ -1,4 +1,5 @@
 import numpy as np
+import math
 ### Exercise 1A
 # (а) `(5,4)` і `(4,)`
 # (5, 4) + (1, 4) -> (5, 4)
@@ -319,18 +320,25 @@ assert np.allclose(sum_mult_A_M_edge_2, additional_ex_loop(A_2, M_edge))
 
 ### B4
 X = np.array([[2., 10., 5.], [4., 30., 5.], [6., 20., 5.], [8., 40., 5.]])
-def minmax(a):
-	return (a-np.min(a)) / (np.max(a) - np.min(a))
-
 X_edge = np.array([[5.], [5.], [5.], [5.]])
-x_min_edge = np.min(X_edge)
-x_max_edge = np.max(X_edge)
+def minmax_wrong_statement(a):
+	return (a-np.min(a)) / (np.max(a) - np.min(a))
+def minmax(a):
+    a_min_ar = np.min(a, 0)
+    a_max_ar = np.max(a, 0)
+    return (a-a_min_ar) / (a_max_ar - a_min_ar)
 
+assert minmax_wrong_statement(X).shape == (4, 3)
+assert minmax_wrong_statement(X_edge).shape == (4, 1)
 assert minmax(X).shape == (4, 3)
-assert x_min_edge.shape == ()
-assert x_max_edge.shape == ()
 assert minmax(X_edge).shape == (4, 1)
-assert np.min(minmax(X)) == 0
-assert np.max(minmax(X)) == 1
-#assert np.min(minmax(X_edge)) == 0
-#assert np.max(minmax(X_edge)) == 1
+assert np.min(minmax(X), 0).shape == (3, )
+assert np.allclose(np.min(minmax(X), 0), [0, 0, np.nan], equal_nan=True)
+assert np.max(minmax(X), 0).shape == (3, )
+assert np.allclose(np.max(minmax(X), 0), [1, 1, np.nan], equal_nan=True)
+assert np.max(minmax_wrong_statement(X), 0).shape == (3, )
+try:
+    assert np.allclose(np.max(minmax_wrong_statement(X), 0), [1, 1, np.nan], equal_nan=True)
+except AssertionError:
+    pass
+else: AssertionError("This must be AssertionError")
