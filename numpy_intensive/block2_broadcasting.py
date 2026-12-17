@@ -341,4 +341,4 @@ try:
     assert np.allclose(np.max(minmax_wrong_statement(X), 0), [1, 1, np.nan], equal_nan=True)
 except AssertionError:
     pass
-else: AssertionError("This must be AssertionError")
+else: raise AssertionError("This must be AssertionError")
