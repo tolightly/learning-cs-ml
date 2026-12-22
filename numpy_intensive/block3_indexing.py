@@ -1,32 +1,65 @@
 import numpy as np
+# Exercise D1
+## (a)
+P = np.arange(12).reshape(3, 4)
+s_a = [2, 0, 2]
+t_a = [1, 3, 1]
+assert np.allclose(P[s_a, t_a], [9, 3, 9])
+## (b)
+s_b = np.array([0, 2])
+t_b = [1, 2, 3]
+s_b_upd = s_b[:, np.newaxis]
+assert np.allclose(P[s_b_upd, t_b], [[1, 2, 3], [9, 10, 11]])
+s_b_2 = [0, 2]
+assert np.allclose(P[np.ix_(s_b_2, t_b)], [[1, 2, 3], [9, 10, 11]])
+## edge case
+e = np.array([], dtype=int)
+e_2 = []
+assert np.allclose(P[e], np.array([]).reshape(0, 4))
+assert np.allclose(P[e_2], np.array([]).reshape(0, 4))
+assert np.allclose(P[e, e], [])
 
-x = np.arange(10) # [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-# print(x[2:8]) # [2, 3, 4, 5, 6, 7]
-# print(x[2:8:-1]) # []
-# print(x[2:8:2]) # [2, 4, 6]
-# print(x[8:2]) # []
-# print(x[8:2:-1]) # [8 7 6 5 4 3]
-# print(x[2:2]) # []
-# print(x[-6:-2])
-# print(x[-3:3:-1])
-# print(x[3:])
-# print(x[3::-1])
-x_3 = np.arange(24).reshape(2, 3, 4)
-#print(x[3].shape)
-#print(x[3:4].shape)
-#print(x_3[0].shape)
-#print(x_3[0:1])
-#print(x_3[0:1,0:1])
-#print(x_3[0:1, 0:1, 0:1])
-#print(x_3[:, 0:1].shape)
-#print(x_3[:, :, 0:1].shape)
-#print(x_3[:, 0:2])
-#print(x_3[:, :, 0:2])
-#print(x_3[0:2, 0:2, 0:2])
-x_4 = np.arange(120).reshape(2, 3, 4, 5)
-a = np.arange(12).reshape(3, 4)
-r = a.T.reshape(12)
-r[0] = 100
-print(r)
-print(a)
-print(r.base is None)
+# Exercise D2
+## (a)
+X = np.arange(-6, 6).reshape(3, 4)
+result = X[X>0]
+assert np.allclose(result, [1, 2, 3, 4, 5])
+## (b)
+row_sum = np.sum(X, axis=1)
+result_row_sum = X[row_sum>0]
+assert np.allclose(result_row_sum, [[2, 3, 4, 5]])
+## (c)
+X_sel = X[:, 1:3]
+mask = X_sel < 0
+X_sel[mask] = 0
+assert np.allclose(X, [[-6, 0, 0, -3], [-2, 0, 0, 1], [2, 3, 4, 5]])
+## (edge)
+X_edge = np.arange(-15, -3).reshape(3, 4)
+result_edge = X_edge[X_edge > 0]
+row_sum_edge = np.sum(X_edge, axis=1)
+result_row_sum_edge = X_edge[row_sum_edge > 0]
+assert np.allclose(result_edge, [])
+assert np.allclose(result_row_sum_edge, np.array([]).reshape(0, 4))
+X_edge_sel = X_edge[:, 1:3]
+mask = X_edge_sel < 0
+X_edge_sel[mask] = 0
+assert np.allclose(X_edge, [[-15, 0, 0, -12], [-11, 0, 0, -8], [-7, 0, 0, -4]])
+# Exercise D6
+x = np.arange(10)
+X = np.arange(12).reshape(3, 4)
+assert np.allclose(x[::-1], [9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
+assert np.allclose(x[-3:], [7, 8, 9])
+assert np.allclose(x[:2:-2], [9, 7, 5, 3])
+assert np.allclose(x[7:-8:-2], [7, 5, 3])
+assert np.allclose(X[::-1, 1], [9, 5, 1])
+assert X[1:, ::2].shape == (2, 2)
+assert np.allclose(x[10:], []) 
+assert np.allclose(x[-20:3], [0, 1, 2])
+y = np.arange(8) 
+Y = np.arange(20).reshape(4, 5)
+assert np.allclose(y[6:1:-2], [6, 4, 2])
+assert np.allclose(y[-2::-3], [6, 3, 0])
+assert np.allclose(Y[::2, ::-1], [[4, 3, 2, 1, 0], [14, 13, 12, 11, 10]])
+print(Y[::2][::-1])
+print(Y[::-1])
+assert np.allclose(Y[::2][::-1], [[10, 11, 12, 13, 14], [0, 1, 2, 3, 4]])
