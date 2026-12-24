@@ -139,13 +139,80 @@ assert np.allclose(d8_edge_a, Q_edge)
 assert np.allclose(d8_edge_b, [51, 75, 95])
 
 # Exercise D4
-a = np.arange(12).reshape(3, 4)
+a = np.arange(12).reshape(3, 4).copy()
 a[0, 0] = 100
-print(a)
-print(a[1])
-print(a[1].base)
-assert a[1].base is a == True
-assert a[:, ::2].base is a == True
-assert a[[0, 2]].base is a == False
-assert a[a > 5].base is a == False
-assert a.T.base is a == True
+assert a[1].base is a
+assert a[:, ::2].base is a
+assert a[[0, 2]].base is not a
+assert a[a > 5].base is not a
+assert a.T.base is a
+
+# Exercise D5
+z = np.zeros((5, 6, 7))
+assert z[:, [0, 1], [2, 3]].shape == (5, 2) 
+assert z[[0, 1], :, [2, 3]].shape == (2, 6)
+assert z[1:3, [0, 2, 4]].shape == (2, 3, 7)
+assert z[::2][::2].shape == (2, 6, 7)
+assert z[1:][:, ::3].shape == (4, 2, 7)
+z4 = np.zeros((4, 5, 6, 7))
+assert z4[:, [0, 1], :, [2, 3]].shape == (2, 4, 6)
+assert z[1].shape == (6, 7)
+assert z[1][::2].shape == (3, 7)
+assert z[::2].shape == (3, 6, 7)
+assert z[::2][1].shape == (6, 7)
+assert z[:, 0].shape == (5, 7)
+assert z[:, 0][:, ::3].shape == (5, 3)
+
+# Question T1
+X = np.arange(-6, 6).reshape(3, 4)
+X[X[:, 0] > 0][:, 1] = 100
+assert np.allclose(X, np.arange(-6, 6).reshape(3, 4))
+assert X[X[:, 0] > 0][:, 1].base is not X
+
+X = np.arange(-6, 6).reshape(3, 4)
+X[:, 1][X[:, 0] > 0] = 100
+assert np.allclose(X, [[-6, -5, -4, -3], [-2, -1, 0, 1], [2, 100, 4, 5]])
+assert X[:, 1][X[:, 0] > 0].base is not X
+
+assert np.shares_memory(x, x[[0, 2, 4]]) == False
+
+# Close exercise
+X = np.array([[ 3, -1,  4],
+              [-2,  5,  0],
+              [ 1, -6,  2],
+              [ 7,  8, -9]])
+assert X.shape == (4, 3)
+y = np.array([1, 1, 2, 2])
+assert y.shape == (4, )
+## 1
+rows = np.arange(X.shape[0])
+assert rows.shape == (4,)
+assert np.allclose(rows, [0, 1, 2, 3])
+result_1 = X[rows, y]
+assert result_1.shape == (4, )
+assert np.allclose(result_1, [-1, 5, 2, -9])
+## 2
+mask = result_1 > 0
+assert mask.shape == (4,)
+assert np.allclose(mask, [False, True, True, False])
+result_2 = X[mask, :]
+assert result_2.shape == (2, 3)
+assert np.allclose(result_2, [[-2,  5,  0], [ 1, -6,  2]])
+## 3
+assert result_1.base is not X
+assert np.shares_memory(result_1, X) == False
+assert result_2.base is not X
+assert np.shares_memory(result_2, X) == False
+assert X[:, :2].base is X
+assert np.shares_memory(X[:, :2], X) == True
+## edge case
+y_edge = np.array([1, 0, 1, 2])
+result_1_edge = X[rows, y_edge]
+assert result_1_edge.shape == (4, )
+assert np.allclose(result_1_edge, [-1, -2, -6, -9])
+mask_edge = result_1_edge > 0
+assert mask_edge.shape == (4,)
+assert np.allclose(mask_edge, [False, False, False, False])
+result_2_edge = X[mask_edge, :]
+assert result_2_edge.shape == (0, 3)
+assert np.allclose(result_2_edge, np.zeros((0, 3)))
