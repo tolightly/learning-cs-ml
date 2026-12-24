@@ -60,6 +60,92 @@ Y = np.arange(20).reshape(4, 5)
 assert np.allclose(y[6:1:-2], [6, 4, 2])
 assert np.allclose(y[-2::-3], [6, 3, 0])
 assert np.allclose(Y[::2, ::-1], [[4, 3, 2, 1, 0], [14, 13, 12, 11, 10]])
-print(Y[::2][::-1])
-print(Y[::-1])
 assert np.allclose(Y[::2][::-1], [[10, 11, 12, 13, 14], [0, 1, 2, 3, 4]])
+
+# Exercise D3
+Q = np.random.default_rng(1).integers(0, 100, (3, 5))
+## a
+sort_indices = np.argsort(Q, axis=1)
+assert sort_indices.shape == (3, 5)
+assert np.allclose(sort_indices, [[4, 0, 1, 2, 3], [0, 3, 4, 1, 2], [4, 2, 1, 3, 0]])
+## b
+rows = np.arange(Q.shape[0])[:, np.newaxis]
+assert rows.shape == (3, 1)
+sorted_Q = Q[rows, sort_indices]
+assert np.allclose(sorted_Q, np.sort(Q, 1))
+## Edge 
+Q_edge = np.random.default_rng(1).integers(0, 100, (3, 1))
+sort_indices_edge = np.argsort(Q_edge, axis=1)
+assert sort_indices_edge.shape == (3, 1)
+assert np.allclose(sort_indices_edge, [[0], [0], [0]])
+rows_edge = np.arange(Q_edge.shape[0])[:, np.newaxis]
+assert rows_edge.shape == (3, 1)
+sorted_Q_edge = Q_edge[rows_edge, sort_indices_edge]
+assert np.allclose(sorted_Q_edge, np.sort(Q_edge, 1))
+
+# Exercise D7
+## a
+v = np.zeros(5) # [0, 0, 0, 0, 0]
+idx = [0, 1, 0, 3, 0]
+v[idx] += 1
+assert np.allclose(v, [1, 1, 0, 1, 0]) # [1, 1, 0, 1, 0]
+## b
+w = np.zeros(5)
+np.add.at(w, idx, 1)
+assert np.allclose(w, [3, 1, 0, 1, 0])
+## Edge
+v_edge = np.zeros(5)
+idx_edge = []
+v_edge[idx_edge] += 1
+assert np.allclose(v_edge, np.zeros(5))
+np.add.at(v_edge, idx_edge, 1)
+assert np.allclose(v_edge, np.zeros(5))
+
+# Exercise D8
+Q = np.random.default_rng(1).integers(0, 100, (3, 5))
+## a
+mask = Q < 50
+assert mask.shape == (3, 5)
+row_mask = np.any(mask, axis=1)
+assert row_mask.shape == (3,)
+assert np.allclose(row_mask, [True, True, True])
+d8_a = Q[row_mask, :]
+assert d8_a.shape == (3, 5)
+assert np.allclose(d8_a, Q)
+## b
+mask_b = Q >= 50
+assert mask_b.shape == (3, 5)
+column_mask_b = np.all(mask_b, axis=0)
+assert column_mask_b.shape == (5,)
+assert np.allclose(column_mask_b, [False, False, False, False, False])
+d8_b = Q[:, column_mask_b]
+assert d8_b.shape == (3, 0)
+assert np.allclose(d8_b, [])
+## Edge case
+Q_edge = np.random.default_rng(1).integers(0, 100, (1, 5)) # [[47 51 75 95  3]]
+mask_a_edge = Q_edge < 50
+mask_b_edge = Q_edge >= 50
+row_mask_edge = np.any(mask_a_edge, axis=1)
+assert row_mask_edge.shape == (1,)
+assert np.allclose(row_mask_edge, [True])
+column_mask_edge = np.all(mask_b_edge, axis=0)
+assert column_mask_edge.shape == (5,)
+assert np.allclose(column_mask_edge, [False, True, True, True, False])
+d8_edge_a = Q_edge[row_mask_edge, :]
+d8_edge_b = Q_edge[:, column_mask_edge]
+assert d8_edge_a.shape == (1, 5)
+assert d8_edge_b.shape == (1, 3)
+assert np.allclose(d8_edge_a, Q_edge)
+assert np.allclose(d8_edge_b, [51, 75, 95])
+
+# Exercise D4
+a = np.arange(12).reshape(3, 4)
+a[0, 0] = 100
+print(a)
+print(a[1])
+print(a[1].base)
+assert a[1].base is a == True
+assert a[:, ::2].base is a == True
+assert a[[0, 2]].base is a == False
+assert a[a > 5].base is a == False
+assert a.T.base is a == True
