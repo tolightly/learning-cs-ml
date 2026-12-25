@@ -141,6 +141,7 @@ assert np.allclose(d8_edge_b, [51, 75, 95])
 # Exercise D4
 a = np.arange(12).reshape(3, 4)
 a[0, 0] = 100
+a[1] = [200, 300, 400, 500]
 print(a)
 print(a[1])
 print(a[1].base)
