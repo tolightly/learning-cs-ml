@@ -28,15 +28,21 @@ assert math.isclose(cos_similarity(np.array([2, 1]), np.array([4, 2])), 1)
 def projection(a, b):
     return dot_product(a, b)/normal(b)
 assert projection(np.array([3, 4]), np.array([10, 0])) == 3
+
 ## Manual fuctions for testing
 def e_normalize_test(a):
     result = []
     for i in range(a.shape[0]):
-        normalized_value = normalized_vector(a[i])
+        if math.isclose(normal(a[i]), 0):
+            normalized_value = a[i]*0
+        else: 
+            normalized_value = normalized_vector(a[i])
         result.append(normalized_value)
     return np.array(result)
 assert np.allclose(e_normalize_test(np.array([[1, 2, 3], [4, 5, 6]])), 
                    [[0.267261, 0.534522, 0.801784], [0.455842, 0.569803, 0.683763]])
+assert np.allclose(e_normalize_test(np.array([[0, 0, 0], [4, 5, 6]])), 
+                   [[0, 0, 0], [0.455842, 0.569803, 0.683763]])
 
 def create_S_test(a):
     result = []
@@ -65,6 +71,7 @@ def neighbors_test(a):
     return np.array(result)
 assert np.allclose(neighbors_test(np.array([[2, 1], [-1, -2], [3, 4], [4, 3]])), 
                    np.array([[3, 2], [0, 3], [3, 0], [0, 2]]))
+assert np.allclose(neighbors_test(np.array([[2, 1]])), [])
 
 def proj_test(a, v):
     result = []
@@ -81,3 +88,12 @@ def proj_test_positive(a, v):
             result.append(projection_value)
     return np.array(result)
 assert np.allclose(proj_test_positive(np.array([[4, 5], [-2, 10]]), np.array([1, 0])), np.array([4]))
+
+## edge cases
+E_edge_case_0 = rng.standard_normal((6, 4))
+E_edge_case_0[0, :] = [0, 0, 0, 0]
+E_edge_case_1 = rng.standard_normal((6, 4))[0, :]
+
+
+
+## numpy_closure realization
