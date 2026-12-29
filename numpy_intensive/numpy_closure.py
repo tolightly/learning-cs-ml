@@ -42,7 +42,7 @@ def e_normalize_test(a):
 assert np.allclose(e_normalize_test(np.array([[1, 2, 3], [4, 5, 6]])), 
                    [[0.267261, 0.534522, 0.801784], [0.455842, 0.569803, 0.683763]])
 assert np.allclose(e_normalize_test(np.array([[0, 0, 0], [4, 5, 6]])), 
-                   [[0, 0, 0], [0.455842, 0.569803, 0.683763]])
+                   [[0, 0, 0], [0.455842, 0.569803, 0.683763]]) # edge case
 
 def create_S_test(a):
     result = []
@@ -71,7 +71,7 @@ def neighbors_test(a):
     return np.array(result)
 assert np.allclose(neighbors_test(np.array([[2, 1], [-1, -2], [3, 4], [4, 3]])), 
                    np.array([[3, 2], [0, 3], [3, 0], [0, 2]]))
-assert np.allclose(neighbors_test(np.array([[2, 1]])), [])
+assert np.allclose(neighbors_test(np.array([[2, 1]])), []) # edge case
 
 def proj_test(a, v):
     result = []
@@ -94,6 +94,17 @@ E_edge_case_0 = rng.standard_normal((6, 4))
 E_edge_case_0[0, :] = [0, 0, 0, 0]
 E_edge_case_1 = rng.standard_normal((6, 4))[0, :]
 
-
-
 ## numpy_closure realization
+def E_norm(a):
+    return np.apply_along_axis(normalized_vector, axis=1, arr=a)
+assert np.allclose(E_norm(E), e_normalize_test(E))
+
+print(E)
+print(E[:, np.newaxis])
+def S():
+    E_upd_1 = E[:,:, np.newaxis]
+    E_upd_2 = E.T[np.newaxis, :, :]
+
+    return np.apply_along_axis(cos_similarity(E_upd_1, E_upd_2), axis=1)
+    
+print(S())
