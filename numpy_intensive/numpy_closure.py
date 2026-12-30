@@ -156,7 +156,10 @@ S_test_on_E()
 
 
 def S_simple(arr):
-    return np.sum((arr/np.sqrt(np.sum(arr**2, axis=1))[:, np.newaxis])[:, :, np.newaxis] * (arr/np.sqrt(np.sum(arr**2, axis=1))[:, np.newaxis]).T, axis=1)
+    normals_vectors = np.sqrt(np.sum(arr**2, axis=1))
+    normalized_vectors_arr = arr/normals_vectors[:, np.newaxis]
+    result = np.sum(normalized_vectors_arr[:, :, np.newaxis] * normalized_vectors_arr.T, axis=1)
+    return result
 assert np.allclose(S(E), S_simple(E))
 
 
@@ -165,11 +168,13 @@ def neighbors(a):
     if a.ndim == 2 and a.shape[0] == 1:
         return np.array([[]])
     similarity_array = S(a)
-    similarity_array[np.isclose(similarity_array, 1)] = -1
+    mask = np.arange(a.shape[0]) == np.arange(a.shape[0])[:, np.newaxis]
+    similarity_array[mask] = -2
     argsort = np.argsort(similarity_array, axis=1, descending=True)
     return argsort[:, 0:2]
 assert np.allclose(neighbors(E), neighbors_test(E))
 assert neighbors(E_edge_case_1).shape == (1, 0)
+assert np.allclose(neighbors(np.array([[1., 0], [2, 0], [0, 1], [1, 1]])), [[1, 3], [0, 3], [3, 0], [0, 1]])
 
 ### Projection
 def proj(a, v):
@@ -190,6 +195,7 @@ def test_proj():
     assert v_normal.shape == ()
     return dot_product_proj/v_normal  
 test_proj()
+
 def positive(a, v):
     projection_arr = proj(a, v)
     return projection_arr[projection_arr > 0]
