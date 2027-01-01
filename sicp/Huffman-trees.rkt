@@ -56,7 +56,21 @@
 (define (choose-branch bit tree)
   (cond ((= bit 0) (left-branch tree))
         ((= bit 1) (right-branch tree))
-        (else (error "bad bit: choose-branch" bit))))	
+        (else (error "bad bit: choose-branch" bit))))
+;; Test decoding
+(module+ test
+  (require rackunit)
+  (define sample-tree
+    (make-code-tree (make-leaf 'A 4)
+                    (make-code-tree
+                     (make-leaf 'B 2)
+                     (make-code-tree
+                      (make-leaf 'D 1)
+                      (make-leaf 'C 1)))))
+  (define sample-message '(0 1 1 0 0 1 0 1 0 1 1 1 0))
+  (check-equal? (decode sample-message sample-tree) '(A D A B B C A)))
+
+
 ;; Encoding
 ;; Helper procedure `member?` for checking membership
 (define (member? element set)
@@ -89,21 +103,14 @@
 ;; Test encoding
 (module+ test
 (require rackunit)
-(define sample-tree
-  (make-code-tree (make-leaf 'A 4)
-                  (make-code-tree
-                   (make-leaf 'B 2)
-                   (make-code-tree
-                    (make-leaf 'D 1)
-                    (make-leaf 'C 1)))))
-(define sample-message '(0 1 1 0 0 1 0 1 0 1 1 1 0))
   
 (check-equal? (encode-symbol 'A sample-tree) '(0))
 (check-equal? (encode-symbol 'B sample-tree) '(1 0))
 (check-equal? (encode-symbol 'C sample-tree) '(1 1 1))
 (check-equal? (encode-symbol 'D sample-tree) '(1 1 0))
 (check-equal? (encode '(A B C D A) sample-tree) '(0 1 0 1 1 1 1 1 0 0))
-(check-exn exn:fail? (lambda () (encode-symbol 'E sample-tree))))
+(check-exn exn:fail? (lambda () (encode-symbol 'E sample-tree)))
+(check-equal? (encode '(A D A B B C A) sample-tree) sample-message))
 ;; Generating Huffman trees
 (define (generate-huffman-tree pairs)
 	(successive-merge (make-leaf-set pairs)))
@@ -125,5 +132,17 @@
 (define song-pairs '((A 2) (GET 2) (SHA 3) (WAH 1) (BOOM 1) (JOB 2) (NA 16) (YIP 9)))
 (define song-text '(GET A JOB SHA NA NA NA NA NA NA NA NA GET A JOB SHA NA NA NA NA NA NA NA NA WAH YIP YIP YIP YIP YIP YIP YIP YIP YIP SHA BOOM))
 (define song-tree (generate-huffman-tree song-pairs))
-(length (encode song-text song-tree))
+
+;; ------------------------------------------
+;; D2
+(define four-letter-list '((A 1)(B 1)(C 1)(D 1)))
+(define six-letter-list '((A 1)(B 1)(C 1)(D 1)(E 1)(F 1)))
+(define four-letter-text '(A B C D))
+(define six-letter-text '(A B C D E F))
+(define four-letter-tree (generate-huffman-tree four-letter-list))
+(define six-letter-tree (generate-huffman-tree six-letter-list))
+(define four-letter-code (encode four-letter-text four-letter-tree))
+(define six-letter-code (encode six-letter-text six-letter-tree))
+four-letter-code
+six-letter-code
 
